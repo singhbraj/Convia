@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
 
 from langchain_core.messages import BaseMessage
 from langchain_core.runnables import RunnableConfig
@@ -17,6 +18,14 @@ class AppRuntime:
     settings: Settings
     checkpointer: PostgresSaver
     agent: CompiledStateGraph
+    # Keeps the checkpointer's connection context manager alive; if it is
+    # garbage-collected, the underlying Postgres connection gets closed.
+    checkpointer_cm: AbstractContextManager | None = field(default=None, repr=False)
+
+    def close(self) -> None:
+        if self.checkpointer_cm is not None:
+            self.checkpointer_cm.__exit__(None, None, None)
+            self.checkpointer_cm = None
 
     def chat(self, user_id: str, thread_id: str, user_message: str) -> tuple[str, list[BaseMessage]]:
         config = self._chat_config(user_id, thread_id)
@@ -47,4 +56,5 @@ def create_app_runtime(settings: Settings) -> AppRuntime:
         settings=settings,
         checkpointer=checkpointer,
         agent=agent,
+        checkpointer_cm=checkpointer_cm,
     )
