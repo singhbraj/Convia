@@ -59,7 +59,7 @@ def create_app_runtime(settings: Settings) -> AppRuntime:
     checkpointer_cm = PostgresSaver.from_conn_string(settings.database_url)
     checkpointer = checkpointer_cm.__enter__()
     checkpointer.setup()
-    agent = build_agent(settings, checkpointer)
+    agent = build_agent(settings, store, checkpointer)
     return AppRuntime(
         settings=settings,
         checkpointer=checkpointer,
