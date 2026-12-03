@@ -3,7 +3,7 @@ from __future__ import annotations
 from langchain.agents import create_agent
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.graph.state import CompiledStateGraph
-from langmem.store.postgres import PostgresStore
+from langgraph.store.postgres import PostgresStore
 
 from chatup.config import Settings
 

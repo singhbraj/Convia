@@ -12,6 +12,7 @@ from chatup.agents.build import build_agent
 from chatup.agents.utils import extract_assistant_reply
 from chatup.config import Settings
 from chatup.agents.utils import checkpoint_messages_to_chat
+from chatup.agents.memory_runtime import build_store
 
 
 @dataclass
@@ -56,6 +57,7 @@ class AppRuntime:
 
 
 def create_app_runtime(settings: Settings) -> AppRuntime:
+    store = build_store(settings)
     checkpointer_cm = PostgresSaver.from_conn_string(settings.database_url)
     checkpointer = checkpointer_cm.__enter__()
     checkpointer.setup()
